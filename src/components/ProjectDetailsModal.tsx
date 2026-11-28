@@ -353,7 +353,10 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
   const [isFullPage, setIsFullPage] = useState(false);
   const [activeSection, setActiveSection] = useState<WorkspaceSectionId>('overview');
   const [stageMode, setStageMode] = useState<DeviceStageMode>('video');
+  const [userToggledStage, setUserToggledStage] = useState(false);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [isAutoPlayingScreens, setIsAutoPlayingScreens] = useState(false);
+  const [isStageHovered, setIsStageHovered] = useState(false);
   const [activeScreenIndex, setActiveScreenIndex] = useState<number>(0);
   const [activeCoverIndex, setActiveCoverIndex] = useState<number>(0);
   const [galleryCategory, setGalleryCategory] = useState<string>('all');
@@ -611,7 +614,10 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         setIsFullPage(false);
         setActiveSection('overview');
         setStageMode('video');
+        setUserToggledStage(false);
         setIsPlayingVideo(false);
+        setIsAutoPlayingScreens(!shouldReduceMotion);
+        setIsStageHovered(false);
         setActiveScreenIndex(
           typeof initialScreenIndex === 'number' &&
             Number.isFinite(initialScreenIndex) &&
@@ -869,17 +875,85 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
     setActiveSection(current);
   }, []);
 
+  const pauseAutoPlay = useCallback(() => {
+    setIsAutoPlayingScreens(false);
+  }, []);
+
+  const toggleAutoPlay = useCallback(() => {
+    if (safeScreenCount <= 1) return;
+    setIsAutoPlayingScreens((prev) => !prev);
+  }, [safeScreenCount]);
+
+  const stageVideoAvailable = useMemo(() => {
+    if (!safeProject) return false;
+    const projectLinks = safeProject.links || {};
+    const resolved = resolveSmartProjectLinks(
+      {
+        ...projectLinks,
+        liveDemoUrl: liveMeta?.liveDemoUrl || projectLinks.liveDemoUrl,
+        playlistUrl: liveMeta?.playlistUrl || projectLinks.playlistUrl,
+        googlePlay: liveMeta?.googlePlayUrl || projectLinks.googlePlay,
+      },
+      null
+    );
+    const candidate =
+      resolved.demoVideoUrl ||
+      resolved.playlistUrl ||
+      liveMeta?.liveDemoUrl ||
+      projectLinks.liveDemoUrl;
+    return Boolean(extractYouTubeVideoId(candidate));
+  }, [safeProject, liveMeta]);
+
+  const effectiveStageMode: DeviceStageMode =
+    stageMode === 'video'
+      ? stageVideoAvailable || userToggledStage || safeScreenCount === 0
+        ? 'video'
+        : 'screens'
+      : 'screens';
+
+  useEffect(() => {
+    if (
+      !isOpen ||
+      effectiveStageMode !== 'screens' ||
+      safeScreenCount <= 1 ||
+      !isAutoPlayingScreens ||
+      isStageHovered ||
+      lightboxOpen ||
+      isPlayingVideo
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setActiveScreenIndex((prev) =>
+        Number.isFinite(prev) ? (Math.trunc(prev) + 1) % safeScreenCount : 0
+      );
+    }, 4000);
+
+    return () => window.clearInterval(intervalId);
+  }, [
+    isOpen,
+    effectiveStageMode,
+    safeScreenCount,
+    isAutoPlayingScreens,
+    isStageHovered,
+    lightboxOpen,
+    isPlayingVideo,
+  ]);
+
   const nextScreen = useCallback(() => {
     if (safeScreenCount === 0) return;
+    pauseAutoPlay();
     setAdHocLightboxUrl(null);
     setStageMode('screens');
     setActiveScreenIndex((prev) =>
       Number.isFinite(prev) ? (Math.trunc(prev) + 1) % safeScreenCount : 0
     );
-  }, [safeScreenCount]);
+  }, [safeScreenCount, pauseAutoPlay]);
 
   const prevScreen = useCallback(() => {
     if (safeScreenCount === 0) return;
+    pauseAutoPlay();
     setAdHocLightboxUrl(null);
     setStageMode('screens');
     setActiveScreenIndex((prev) => {
@@ -888,7 +962,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         : 0;
       return normalized === 0 ? safeScreenCount - 1 : normalized - 1;
     });
-  }, [safeScreenCount]);
+  }, [safeScreenCount, pauseAutoPlay]);
 
   const stepLightboxRef = useRef<((direction: 'next' | 'prev') => void) | null>(null);
 
@@ -1890,7 +1964,11 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                       activeScreenIndex={safeScreenIndex}
                       loadingScreens={loadingScreens}
                       stageMode={stageMode}
+                      effectiveModeOverride={effectiveStageMode}
                       isPlayingVideo={isPlayingVideo}
+                      isAutoPlaying={isAutoPlayingScreens}
+                      onToggleAutoPlay={toggleAutoPlay}
+                      onStageHoverChange={setIsStageHovered}
                       parsedVideoId={parsedVideoId}
                       youtubeIframeSrc={youtubeIframeSrc}
                       youtubePosterUrl={youtubePosterUrl}
@@ -1898,16 +1976,22 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                       playlistUrl={currentPlaylistUrl}
                       githubRepoUrl={githubRepoUrl}
                       onChangeStageMode={(mode) => {
+                        setUserToggledStage(true);
                         setStageMode(mode);
                         if (mode === 'screens') {
                           setIsPlayingVideo(false);
+                        } else {
+                          pauseAutoPlay();
                         }
                       }}
                       onPlayVideo={() => {
+                        pauseAutoPlay();
+                        setUserToggledStage(true);
                         setStageMode('video');
                         setIsPlayingVideo(true);
                       }}
                       onSelectScreen={(idx) => {
+                        pauseAutoPlay();
                         setAdHocLightboxUrl(null);
                         setIsPlayingVideo(false);
                         setActiveScreenIndex(idx);
@@ -1915,6 +1999,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                       onPrevScreen={prevScreen}
                       onNextScreen={nextScreen}
                       onOpenLightbox={() => {
+                        pauseAutoPlay();
                         setAdHocLightboxUrl(null);
                         setLightboxMediaType('screen');
                         setLightboxOpen(true);
@@ -1922,6 +2007,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                       onOpenVideoLightbox={
                         parsedVideoId
                           ? () => {
+                              pauseAutoPlay();
                               setAdHocLightboxUrl(null);
                               setIsPlayingVideo(false);
                               setLightboxMediaType('video');
@@ -2231,6 +2317,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        pauseAutoPlay();
                         setAdHocLightboxUrl(null);
                         setLightboxMediaType('screen');
                         setLightboxOpen(true);
@@ -2320,12 +2407,14 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                               projectName={safeDisplayName}
                               isActive={safeScreenIndex === targetIndex}
                               onSelect={() => {
+                                pauseAutoPlay();
                                 setAdHocLightboxUrl(null);
                                 setIsPlayingVideo(false);
                                 setStageMode('screens');
                                 setActiveScreenIndex(targetIndex);
                               }}
                               onInspect={() => {
+                                pauseAutoPlay();
                                 setAdHocLightboxUrl(null);
                                 setIsPlayingVideo(false);
                                 setLightboxMediaType('screen');

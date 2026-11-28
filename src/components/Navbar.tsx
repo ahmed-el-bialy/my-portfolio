@@ -373,19 +373,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Linkedin size={17} />
               </a>
               <a
-                href={profile.youtubeUrl}
+                href={profile.youtubeUrl || AHMED_CONFIG.socials.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="YouTube"
+                title="Fourth Wall · YouTube (@4thWallHQ)"
+                aria-label="Fourth Wall on YouTube (@4thWallHQ)"
                 className="w-11 h-11 rounded-xl flex items-center justify-center hover:text-red-500 transition-colors"
               >
                 <Youtube size={17} />
               </a>
               <a
-                href={profile.tiktokUrl}
+                href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="TikTok"
+                title="TikTok (@4thwallhq)"
+                aria-label="TikTok (@4thwallhq)"
                 className="w-11 h-11 rounded-xl flex items-center justify-center hover:text-pink-500 transition-colors"
               >
                 <TikTokLogo size={15} />
@@ -394,7 +396,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 href={profile.instagramUrl || AHMED_CONFIG.socials.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram"
+                title="Instagram (@4thwallhq)"
+                aria-label="Instagram (@4thwallhq)"
                 className="w-11 h-11 rounded-xl flex items-center justify-center hover:text-pink-500 transition-colors"
               >
                 <InstagramLogo size={17} />

@@ -338,7 +338,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     },
     { label: 'GitHub', href: profile.githubUrl, icon: Github, external: true },
     { label: 'LinkedIn', href: profile.linkedinUrl, icon: Linkedin, external: true },
-    { label: 'YouTube', href: profile.youtubeUrl, icon: Youtube, external: true },
+    {
+      label: lang === 'ar' ? 'YouTube · Fourth Wall' : 'YouTube · Fourth Wall',
+      href: profile.youtubeUrl || AHMED_CONFIG.socials.youtube,
+      icon: Youtube,
+      external: true,
+    },
   ];
 
   return (
@@ -553,9 +558,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             })}
 
             <a
-              href={profile.tiktokUrl}
+              href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
               target="_blank"
               rel="noopener noreferrer"
+              title="TikTok · @4thwallhq"
+              aria-label="TikTok · @4thwallhq"
               className="group inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f1117] hover:bg-[#0284ff]/[0.06] dark:hover:bg-[#0284ff]/[0.1] text-slate-800 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] border border-slate-200 dark:border-white/12 hover:border-[#0284ff]/45 text-xs font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284ff]"
             >
               <TikTokLogo
@@ -569,6 +576,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               href={profile.instagramUrl || AHMED_CONFIG.socials.instagram}
               target="_blank"
               rel="noopener noreferrer"
+              title="Instagram · @4thwallhq"
+              aria-label="Instagram · @4thwallhq"
               className="group inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f1117] hover:bg-[#0284ff]/[0.06] dark:hover:bg-[#0284ff]/[0.1] text-slate-800 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] border border-slate-200 dark:border-white/12 hover:border-[#0284ff]/45 text-xs font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284ff]"
             >
               <InstagramLogo

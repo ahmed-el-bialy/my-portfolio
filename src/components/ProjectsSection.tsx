@@ -41,6 +41,7 @@ import { usePlayStoreAppStats } from '../services/playStoreService';
 import { useLanguage } from '../context/LanguageContext';
 import { ModalLoadingFallback } from './ModalLoadingFallback';
 import { RevealOnScroll } from './RevealOnScroll';
+import { FourthWallYouTubeSection } from './FourthWallYouTubeSection';
 
 const LazyProjectDetailsModal = lazy(() =>
   import('./ProjectDetailsModal').then((m) => ({ default: m.ProjectDetailsModal }))
@@ -1358,6 +1359,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </div>
         </div>
       )}
+
+      {/* Fourth Wall on YouTube Channel Section Below Projects */}
+      <FourthWallYouTubeSection variant="projects" />
 
       {mountedModals.details && (
         <Suspense fallback={<ModalLoadingFallback show={Boolean(selectedProject)} />}>

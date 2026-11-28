@@ -53,11 +53,17 @@ export const AHMED_CONFIG = {
   socials: {
     github: 'https://github.com/ahmed-el-bialy',
     linkedin: 'https://www.linkedin.com/in/ahmedel-bialy/',
-    youtube: 'https://www.youtube.com/@AhmedEl-Bialy',
-    tiktok: 'https://www.tiktok.com/@ahmedelbialydev',
-    instagram: 'https://www.instagram.com/ah.elbialy.dev/',
+    youtube: 'https://www.youtube.com/@4thWallHQ',
+    tiktok: 'https://www.tiktok.com/@4thwallhq?is_from_webapp=1&sender_device=pc',
+    instagram: 'https://www.instagram.com/4thwallhq/',
     whatsapp: 'https://wa.me/201022121573',
     playstore: 'https://play.google.com/store/apps/details?id=com.ahmed.revio&hl=en_US',
+  },
+  socialBranding: {
+    youtubeChannelName: 'Fourth Wall',
+    youtubeHandle: '@4thWallHQ',
+    tiktokHandle: '@4thwallhq',
+    instagramHandle: '@4thwallhq',
   },
   githubUsername: 'ahmed-el-bialy',
   featuredRepos: [

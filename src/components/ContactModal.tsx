@@ -290,21 +290,21 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                       <Linkedin size={14} />
                     </a>
                     <a
-                      href={profile.youtubeUrl}
+                      href={profile.youtubeUrl || AHMED_CONFIG.socials.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="YouTube"
-                      title="YouTube"
-                      className="w-9 h-9 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:border-[#0284ff]/50 hover:text-[#0369a1] dark:hover:text-[#38bdf8] transition-colors"
+                      aria-label="Fourth Wall on YouTube (@4thWallHQ)"
+                      title="Fourth Wall · YouTube (@4thWallHQ)"
+                      className="w-9 h-9 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:border-[#0284ff]/50 hover:text-red-500 transition-colors"
                     >
                       <Youtube size={14} />
                     </a>
                     <a
-                      href={profile.tiktokUrl}
+                      href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="TikTok"
-                      title="TikTok"
+                      aria-label="TikTok (@4thwallhq)"
+                      title="TikTok · @4thwallhq"
                       className="w-9 h-9 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:border-[#0284ff]/50 hover:text-[#0369a1] dark:hover:text-[#38bdf8] transition-colors"
                     >
                       <TikTokLogo size={13} />
@@ -313,8 +313,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                       href={profile.instagramUrl || AHMED_CONFIG.socials.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Instagram"
-                      title="Instagram"
+                      aria-label="Instagram (@4thwallhq)"
+                      title="Instagram · @4thwallhq"
                       className="w-9 h-9 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:border-[#0284ff]/50 hover:text-[#0369a1] dark:hover:text-[#38bdf8] transition-colors"
                     >
                       <InstagramLogo size={14} />

@@ -457,16 +457,20 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             href={profile.youtubeUrl || AHMED_CONFIG.socials.youtube}
             target="_blank"
             rel="noopener noreferrer"
+            title="Fourth Wall · YouTube (@4thWallHQ)"
+            aria-label="Fourth Wall on YouTube (@4thWallHQ)"
             className="btn-kinetic inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-slate-50 dark:bg-white/[0.04] hover:bg-[#0284ff]/[0.08] dark:hover:bg-[#0284ff]/[0.14] text-slate-800 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] border border-slate-200 dark:border-white/10 hover:border-[#0284ff]/45 text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            <Youtube size={14} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />
-            <span>YouTube</span>
+            <Youtube size={14} className="text-red-500 shrink-0" />
+            <span>{lang === 'ar' ? 'YouTube · Fourth Wall' : 'YouTube · Fourth Wall'}</span>
           </a>
 
           <a
             href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
             target="_blank"
             rel="noopener noreferrer"
+            title="TikTok · @4thwallhq"
+            aria-label="TikTok · @4thwallhq"
             className="btn-kinetic inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-slate-50 dark:bg-white/[0.04] hover:bg-[#0284ff]/[0.08] dark:hover:bg-[#0284ff]/[0.14] text-slate-800 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] border border-slate-200 dark:border-white/10 hover:border-[#0284ff]/45 text-xs font-semibold transition-colors whitespace-nowrap"
           >
             <TikTokLogo size={13} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />
@@ -477,6 +481,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             href={profile.instagramUrl || AHMED_CONFIG.socials.instagram}
             target="_blank"
             rel="noopener noreferrer"
+            title="Instagram · @4thwallhq"
+            aria-label="Instagram · @4thwallhq"
             className="btn-kinetic inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-slate-50 dark:bg-white/[0.04] hover:bg-[#0284ff]/[0.08] dark:hover:bg-[#0284ff]/[0.14] text-slate-800 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] border border-slate-200 dark:border-white/10 hover:border-[#0284ff]/45 text-xs font-semibold transition-colors whitespace-nowrap"
           >
             <InstagramLogo size={14} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />

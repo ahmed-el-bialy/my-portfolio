@@ -19,6 +19,7 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroSection } from './components/HeroSection';
 import { OverviewProjectsPreview } from './components/OverviewProjectsPreview';
+import { FourthWallYouTubeSection } from './components/FourthWallYouTubeSection';
 import { AboutSection } from './components/AboutSection';
 import { HowIWorkSection } from './components/HowIWorkSection';
 import type { MeetingType } from './components/BookingMeetingModal';
@@ -818,6 +819,7 @@ export default function App() {
                   githubUsername={profile.githubUsername}
                   onExploreAllProjects={() => handleNavigate('projects')}
                 />
+                <FourthWallYouTubeSection variant="overview" />
                 <Suspense fallback={null}>
                   <StackSection
                     variant="overview"
@@ -1119,22 +1121,22 @@ export default function App() {
                   <Linkedin size={15} />
                 </a>
                 <a
-                  href={profile.youtubeUrl}
+                  href={profile.youtubeUrl || AHMED_CONFIG.socials.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-[#0f1117] border border-slate-200 dark:border-white/12 flex items-center justify-center hover:border-[#0284ff]/45 hover:text-red-500 transition-colors"
-                  title="YouTube"
-                  aria-label="YouTube"
+                  title="Fourth Wall · YouTube (@4thWallHQ)"
+                  aria-label="Fourth Wall on YouTube (@4thWallHQ)"
                 >
                   <Youtube size={15} />
                 </a>
                 <a
-                  href={profile.tiktokUrl}
+                  href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-[#0f1117] border border-slate-200 dark:border-white/12 flex items-center justify-center hover:border-[#0284ff]/45 hover:text-[#0369a1] dark:hover:text-[#38bdf8] transition-colors"
-                  title="TikTok"
-                  aria-label="TikTok"
+                  title="TikTok (@4thwallhq)"
+                  aria-label="TikTok (@4thwallhq)"
                 >
                   <TikTokLogo size={14} />
                 </a>
@@ -1143,8 +1145,8 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-[#0f1117] border border-slate-200 dark:border-white/12 flex items-center justify-center hover:border-[#0284ff]/45 hover:text-[#0369a1] dark:hover:text-[#38bdf8] transition-colors"
-                  title="Instagram"
-                  aria-label="Instagram"
+                  title="Instagram (@4thwallhq)"
+                  aria-label="Instagram (@4thwallhq)"
                 >
                   <InstagramLogo size={15} />
                 </a>

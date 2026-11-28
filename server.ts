@@ -1215,6 +1215,287 @@ Strict verified facts only:
     }
   });
 
+  // Cached YouTube Channel Profile & Avatar Proxy (@4thWallHQ)
+  const YOUTUBE_CHANNEL_CACHE_TTL_MS = 1000 * 60 * 60; // 1 hour
+  const youtubeChannelCache = new Map<
+    string,
+    {
+      timestamp: number;
+      data: {
+        handle: string;
+        title: string;
+        channelUrl: string;
+        directAvatarUrl: string | null;
+        fallback: boolean;
+        fetchedAt: string;
+      };
+    }
+  >();
+  const youtubeAvatarCache = new Map<
+    string,
+    { timestamp: number; buffer: Buffer; contentType: string }
+  >();
+
+  function isTrustedYouTubeAvatarUrl(rawUrl: string): boolean {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host === 'yt3.googleusercontent.com' ||
+        host === 'yt3.ggpht.com' ||
+        host.endsWith('.yt3.googleusercontent.com')
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function decodeHtmlEntitiesMinimal(value: string): string {
+    return value
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  }
+
+  function normalizeYouTubeAvatarSize(rawUrl: string): string {
+    try {
+      const decoded = decodeHtmlEntitiesMinimal(rawUrl.replace(/\\u0026/g, '&').replace(/\\\//g, '/').trim());
+      if (!isTrustedYouTubeAvatarUrl(decoded)) return '';
+      // Upgrade low-res thumbnail sizing suffix (e.g. =s88-c... or =s176-c...) to crisp =s400-c-k-c0x00ffffff-no-rj if present
+      return decoded.replace(/=s\d+-c-k-c0x00ffffff-no-rj(?:-[a-z0-9-]+)?$/i, '=s400-c-k-c0x00ffffff-no-rj');
+    } catch {
+      return '';
+    }
+  }
+
+  async function resolveYouTubeChannelServer(
+    handle: string,
+    forceRefresh: boolean = false
+  ) {
+    const cacheKey = handle.toLowerCase();
+    const cached = youtubeChannelCache.get(cacheKey);
+    if (!forceRefresh && cached && Date.now() - cached.timestamp < YOUTUBE_CHANNEL_CACHE_TTL_MS) {
+      return { ...cached.data, cached: true, stale: false };
+    }
+
+    const channelUrl = `https://www.youtube.com/${handle}`;
+    try {
+      const response = await fetchWithTimeout(
+        channelUrl,
+        {
+          redirect: 'follow',
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'Accept-Language': 'en-US,en;q=0.9',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            Cookie: 'SOCS=CAI; CONSENT=YES+cb.20210328-17-p0.en+FX+999',
+          },
+        },
+        9500
+      );
+
+      if (!response.ok) {
+        if (cached) {
+          return { ...cached.data, cached: true, stale: true };
+        }
+        return {
+          handle,
+          title: 'Fourth Wall',
+          channelUrl,
+          directAvatarUrl: null,
+          fallback: true,
+          fetchedAt: new Date().toISOString(),
+          cached: false,
+          stale: false,
+        };
+      }
+
+      const html = await response.text();
+
+      const ogTitleMatch =
+        html.match(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
+        html.match(/<meta\s+content=["']([^"']+)["']\s+property=["']og:title["']/i) ||
+        html.match(/<title>([^<]+)<\/title>/i);
+      const rawTitle = ogTitleMatch?.[1]
+        ? decodeHtmlEntitiesMinimal(ogTitleMatch[1])
+            .replace(/\s*-\s*YouTube$/i, '')
+            .trim()
+        : '';
+      const title =
+        rawTitle && !/before you continue to youtube/i.test(rawTitle)
+          ? rawTitle
+          : 'Fourth Wall';
+
+      const avatarCandidates: string[] = [];
+      const ogImagePatterns = [
+        /<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/gi,
+        /<meta\s+content=["']([^"']+)["']\s+property=["']og:image["']/gi,
+        /<link\s+rel=["']image_src["']\s+href=["']([^"']+)["']/gi,
+        /"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/gi,
+        /"avatarViewModel":\{"image":\{"sources":\[\{"url":"(https:[^"]+)"/gi,
+        /(https:\/\/yt3\.(?:googleusercontent\.com|ggpht\.com)\/[a-zA-Z0-9_\-=/]+)/gi,
+      ];
+
+      for (const regex of ogImagePatterns) {
+        let match: RegExpExecArray | null;
+        while ((match = regex.exec(html)) !== null) {
+          if (match[1]) avatarCandidates.push(match[1]);
+        }
+      }
+
+      const directAvatarUrl =
+        avatarCandidates
+          .map((c) => normalizeYouTubeAvatarSize(c))
+          .find((u) => Boolean(u)) || null;
+
+      const data = {
+        handle,
+        title,
+        channelUrl,
+        directAvatarUrl,
+        fallback: !directAvatarUrl,
+        fetchedAt: new Date().toISOString(),
+      };
+
+      youtubeChannelCache.set(cacheKey, {
+        timestamp: Date.now(),
+        data,
+      });
+
+      return { ...data, cached: false, stale: false };
+    } catch {
+      if (cached) {
+        return { ...cached.data, cached: true, stale: true };
+      }
+      return {
+        handle,
+        title: 'Fourth Wall',
+        channelUrl,
+        directAvatarUrl: null,
+        fallback: true,
+        fetchedAt: new Date().toISOString(),
+        cached: false,
+        stale: false,
+      };
+    }
+  }
+
+  app.get('/api/youtube/channel', async (req, res) => {
+    const rawHandle =
+      typeof req.query.handle === 'string' && req.query.handle.trim()
+        ? req.query.handle.trim()
+        : '@4thWallHQ';
+    const handle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+
+    if (!/^@[a-zA-Z0-9._-]{2,60}$/.test(handle)) {
+      return res.status(400).json({ success: false, error: 'Invalid YouTube handle' });
+    }
+
+    const forceRefresh = req.query.refresh === '1';
+    const resolved = await resolveYouTubeChannelServer(handle, forceRefresh);
+
+    return res.json({
+      success: true,
+      handle: resolved.handle,
+      title: resolved.title,
+      channelUrl: resolved.channelUrl,
+      avatarUrl: resolved.directAvatarUrl
+        ? `/api/youtube/avatar?handle=${encodeURIComponent(resolved.handle)}`
+        : null,
+      directAvatarUrl: resolved.directAvatarUrl,
+      fallback: resolved.fallback,
+      cached: resolved.cached,
+      stale: resolved.stale,
+      fetchedAt: resolved.fetchedAt,
+    });
+  });
+
+  app.get('/api/youtube/avatar', async (req, res) => {
+    const rawHandle =
+      typeof req.query.handle === 'string' && req.query.handle.trim()
+        ? req.query.handle.trim()
+        : '@4thWallHQ';
+    const handle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+
+    if (!/^@[a-zA-Z0-9._-]{2,60}$/.test(handle)) {
+      return res.status(400).send('Invalid YouTube handle');
+    }
+
+    const cacheKey = handle.toLowerCase();
+    const forceRefresh = req.query.refresh === '1';
+    const cachedImg = youtubeAvatarCache.get(cacheKey);
+
+    if (!forceRefresh && cachedImg && Date.now() - cachedImg.timestamp < MEDIA_CACHE_TTL_MS) {
+      res.setHeader('Content-Type', cachedImg.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      res.setHeader('X-Media-Cache', 'HIT');
+      return res.send(cachedImg.buffer);
+    }
+
+    const channel = await resolveYouTubeChannelServer(handle, forceRefresh);
+    if (!channel.directAvatarUrl || !isTrustedYouTubeAvatarUrl(channel.directAvatarUrl)) {
+      if (cachedImg) {
+        res.setHeader('Content-Type', cachedImg.contentType);
+        res.setHeader('Cache-Control', 'public, max-age=1800, stale-while-revalidate=86400');
+        res.setHeader('X-Media-Cache', 'STALE');
+        return res.send(cachedImg.buffer);
+      }
+      return res.status(404).send('Channel avatar unavailable');
+    }
+
+    try {
+      const upstream = await fetchWithTimeout(
+        channel.directAvatarUrl,
+        {
+          headers: {
+            'User-Agent': 'ahmed-el-bialy-portfolio-media',
+            Accept: 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8',
+          },
+        },
+        9000
+      );
+
+      if (!upstream.ok) {
+        if (cachedImg) {
+          res.setHeader('Content-Type', cachedImg.contentType);
+          res.setHeader('X-Media-Cache', 'STALE');
+          return res.send(cachedImg.buffer);
+        }
+        return res.status(upstream.status).send('Upstream avatar error');
+      }
+
+      const contentType = (upstream.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+      if (!contentType.toLowerCase().startsWith('image/')) {
+        return res.status(502).send('Invalid avatar content type');
+      }
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      if (buffer.length > 0 && buffer.length <= 4 * 1024 * 1024) {
+        youtubeAvatarCache.set(cacheKey, {
+          timestamp: Date.now(),
+          buffer,
+          contentType,
+        });
+      }
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      res.setHeader('X-Media-Cache', 'MISS');
+      return res.send(buffer);
+    } catch {
+      if (cachedImg) {
+        res.setHeader('Content-Type', cachedImg.contentType);
+        res.setHeader('X-Media-Cache', 'STALE');
+        return res.send(cachedImg.buffer);
+      }
+      return res.status(504).send('Avatar fetch timeout');
+    }
+  });
+
   // Immediate health readiness route (never blocks on Vite warm-up)
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ ok: true });

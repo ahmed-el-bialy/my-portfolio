@@ -510,23 +510,23 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                       </a>
 
                       <a
-                        href={profile.youtubeUrl}
+                        href={profile.youtubeUrl || AHMED_CONFIG.socials.youtube}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] font-medium"
                       >
-                        <Youtube size={14} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />
-                        <span>YouTube · @AhmedEl-Bialy</span>
+                        <Youtube size={14} className="text-red-500 shrink-0" />
+                        <span>YouTube · Fourth Wall (@4thWallHQ)</span>
                       </a>
 
                       <a
-                        href={profile.tiktokUrl}
+                        href={profile.tiktokUrl || AHMED_CONFIG.socials.tiktok}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] font-medium"
                       >
                         <TikTokLogo size={13} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />
-                        <span>TikTok · @ahmedelbialydev</span>
+                        <span>TikTok · @4thwallhq</span>
                       </a>
 
                       <a
@@ -536,7 +536,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                         className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:text-[#0369a1] dark:hover:text-[#38bdf8] font-medium"
                       >
                         <InstagramLogo size={14} className="text-[#0369a1] dark:text-[#38bdf8] shrink-0" />
-                        <span>Instagram · @ah.elbialy.dev</span>
+                        <span>Instagram · @4thwallhq</span>
                       </a>
 
                       <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400 pt-1">

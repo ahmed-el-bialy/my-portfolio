@@ -4,6 +4,7 @@ import {
   Smartphone,
   Youtube,
   Play,
+  Pause,
   ChevronLeft,
   ChevronRight,
   ZoomIn,
@@ -37,7 +38,11 @@ interface ProjectDeviceStageProps {
   activeScreenIndex: number;
   loadingScreens: boolean;
   stageMode: DeviceStageMode;
+  effectiveModeOverride?: DeviceStageMode;
   isPlayingVideo: boolean;
+  isAutoPlaying?: boolean;
+  onToggleAutoPlay?: () => void;
+  onStageHoverChange?: (hovered: boolean) => void;
   parsedVideoId: string | null;
   youtubeIframeSrc: string | null;
   youtubePosterUrl: string | null;
@@ -70,7 +75,11 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
   activeScreenIndex,
   loadingScreens,
   stageMode,
+  effectiveModeOverride,
   isPlayingVideo,
+  isAutoPlaying = false,
+  onToggleAutoPlay,
+  onStageHoverChange,
   parsedVideoId,
   youtubeIframeSrc,
   youtubePosterUrl,
@@ -115,11 +124,12 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
   // Default to Video Demo whenever the project has a video; otherwise show screens immediately
   // unless the user explicitly clicked the Video Demo tab to view the channel fallback.
   const effectiveMode: DeviceStageMode =
-    stageMode === 'video'
+    effectiveModeOverride ||
+    (stageMode === 'video'
       ? hasVideo || userToggledStage || screenCount === 0
         ? 'video'
         : 'screens'
-      : 'screens';
+      : 'screens');
 
   const handleSelectMode = (mode: DeviceStageMode) => {
     setUserToggledStage(true);
@@ -267,11 +277,44 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
             </>
           ) : (
             screenCount > 0 && (
-              <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
+              <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2 flex-wrap">
                 <span className="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                   {String(safeIndex + 1).padStart(2, '0')} /{' '}
                   {String(screenCount).padStart(2, '0')}
                 </span>
+                {screenCount > 1 && onToggleAutoPlay && (
+                  <button
+                    type="button"
+                    onClick={onToggleAutoPlay}
+                    aria-pressed={isAutoPlaying}
+                    aria-label={
+                      isAutoPlaying
+                        ? lang === 'ar'
+                          ? 'إيقاف التشغيل التلقائي للشاشات'
+                          : 'Pause screen auto-play'
+                        : lang === 'ar'
+                        ? 'تشغيل تلقائي للشاشات كل 4 ثوانٍ'
+                        : 'Play screen auto-play (4s)'
+                    }
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] sm:min-h-[34px] rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      isAutoPlaying
+                        ? 'bg-[#0284ff]/12 text-[#0369a1] dark:text-[#38bdf8] border-[#0284ff]/40 hover:bg-[#0284ff] hover:text-white'
+                        : 'bg-white dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-white/10 hover:border-[#0284ff]/50 hover:text-[#0369a1] dark:hover:text-[#38bdf8]'
+                    }`}
+                  >
+                    {isAutoPlaying ? (
+                      <>
+                        <Pause size={12} className="shrink-0" />
+                        <span>{lang === 'ar' ? 'إيقاف' : 'Pause'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play size={12} className="shrink-0" />
+                        <span>{lang === 'ar' ? 'تلقائي' : 'Auto'}</span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenLightbox}
@@ -382,13 +425,13 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
                   </div>
                   <h4 className="text-sm sm:text-base font-bold text-white">
                     {lang === 'ar'
-                      ? 'استعراض شروحات التطبيقات على YouTube'
-                      : 'App Walkthroughs on YouTube'}
+                      ? 'Fourth Wall على يوتيوب (@4thWallHQ)'
+                      : 'Fourth Wall on YouTube (@4thWallHQ)'}
                   </h4>
                   <p className="text-xs text-slate-300 max-w-sm mt-1 mb-4 leading-relaxed">
                     {lang === 'ar'
-                      ? 'لا يوجد فيديو مضمن مباشر لهذا المستودع حالياً؛ يمكنك معاينة شاشات التطبيق أو مشاهدة بقية العروض على القناة الرسمية.'
-                      : 'No direct demo clip is embedded for this repository yet. Inspect the mobile screens or browse walkthroughs on YouTube.'}
+                      ? 'لا يوجد فيديو مضمن مباشر لهذا المستودع حالياً؛ يمكنك معاينة شاشات التطبيق أو مشاهدة بقية العروض على قناة Fourth Wall الرسمية.'
+                      : 'No direct demo clip is embedded for this repository yet. Inspect the mobile screens or browse walkthroughs on the Fourth Wall channel.'}
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {screenCount > 0 && (
@@ -411,7 +454,7 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
                     >
                       <Youtube size={14} />
                       <span>
-                        {lang === 'ar' ? 'قناة يوتيوب' : 'YouTube Channel'}
+                        {lang === 'ar' ? 'زيارة Fourth Wall' : 'Fourth Wall · YouTube'}
                       </span>
                       <ArrowUpRight size={13} />
                     </a>
@@ -457,7 +500,11 @@ export const ProjectDeviceStage: React.FC<ProjectDeviceStageProps> = ({
                   />
                 </div>
               ) : screenCount > 0 && activeScreenUrl ? (
-                <div className="min-h-[310px] sm:min-h-[340px] rounded-xl bg-slate-100/85 dark:bg-[#070a12] border border-slate-200/80 dark:border-white/10 p-4 flex flex-col items-center justify-center gap-3">
+                <div
+                  className="min-h-[310px] sm:min-h-[340px] rounded-xl bg-slate-100/85 dark:bg-[#070a12] border border-slate-200/80 dark:border-white/10 p-4 flex flex-col items-center justify-center gap-3"
+                  onMouseEnter={() => onStageHoverChange?.(true)}
+                  onMouseLeave={() => onStageHoverChange?.(false)}
+                >
                   <div
                     className="relative flex items-center justify-center w-full"
                     onTouchStart={handleTouchStart}
